@@ -148,13 +148,11 @@ sequenceDiagram
 | --- | --- |
 | `0` | 항상 `v1` (OFF) |
 | `100` | 항상 `v2` (ON) |
-| `1 ~ 99` | 아래 방안 1 / 방안 2 중 PM 협의 후 최종 확정 |
+| `1 ~ 99` | 요청 단위 단순 Random (Naive Random) 확정 *(Sticky 해싱은 이번 주차 범위 제외)* |
 
-- **방안 1 (Naive Random — 1주 차 논의 기준)**:
+- **요청 단위 Naive Random (확정)**:
   - 요청마다 `ThreadLocalRandom.current().nextInt(100) < rolloutPercentage`이면 `v2`, 아니면 `v1`을 반환합니다.
   - 구현이 단순하고 트래픽 비율 분산·캐시/PubSub·자동 롤백 본질에 집중할 수 있습니다.
-- **방안 2 (Sticky 해싱 포함)**:
-  - `X-User-Id` 헤더(또는 `userId` 쿼리) 존재 시 `"$flagKey:$userId"` 결정적 해시(`bucket = hash % 100`)로 같은 유저에게 일관된 버전을 반환하며, 비율 상향 시 단조성을 유지합니다. (미제공 시 Random 또는 `v1` 고정)
 
 ### 3.2 장애 식별 및 자동 롤백 조건
 

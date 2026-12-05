@@ -16,6 +16,25 @@ spring:
       ddl-auto: validate
   flyway:
     clean-disabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+feature-flag:
+  default-flag-key: demo-v2-rollout
+  cache:
+    l1-ttl-seconds: 30
+    l1-max-size: 1000
+    l2-ttl-seconds: 60
+    l2-jitter-seconds: 10
+  pubsub:
+    enabled: ${FEATURE_FLAG_PUBSUB_ENABLED:true}
+    channel: ff:events:config-changed
+  rollback:
+    worker-enabled: ${FEATURE_FLAG_ROLLBACK_WORKER_ENABLED:true}
+    poll-interval-ms: 1000
+    lock-ttl-ms: 3000
 server:
   port: 8080
   shutdown: graceful

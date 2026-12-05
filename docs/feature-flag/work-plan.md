@@ -130,6 +130,6 @@ k6 run -e BASE_URL=http://localhost:8080 -e TARGET_RPS=2500 tests/k6/load-test.j
 ## 6. 킥오프 결정 체크리스트
 
 - [x] **Track A / Track B 담당자** 배정 (`Track A: @myeongha`, `Track B: @kimbank`)
-- [ ] **비율 분배 방식** 확정 (방안 1: Naive Random vs 방안 2: Sticky 해싱 포함)
+- [x] **비율 분배 방식** 확정 (요청 단위 Naive Random, Sticky 해싱 제외)
 - [ ] **prod/VM k8s 연계 여부** 확인 (`origin/feat/redis-cluter` 머지 일정, 백엔드 `replicaCount` 2~3대 설정, Argo CD 추적 브랜치)
 - [ ] **장애 판정 임계치 기본값** 최종 확인 (`windowSeconds=10`, `minSampleSize=20`, `errorRateThreshold=0.20`)
