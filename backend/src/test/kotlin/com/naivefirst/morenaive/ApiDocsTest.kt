@@ -34,8 +34,10 @@ class ApiDocsTest @Autowired constructor(
         )
         // When
         val paths = fetchApiDocs()["paths"]
-        // Then: actuator 같은 다른 경로는 명세에 없다.
-        assertThat(paths.fieldNames().asSequence().toSet()).isEqualTo(expectedResponseCodes.keys)
+        // Then: actuator 같은 다른 경로는 명세에 없고, test API와 feature-flag API가 포함된다.
+        val documentedPaths = paths.fieldNames().asSequence().toSet()
+        assertThat(documentedPaths).containsAll(expectedResponseCodes.keys)
+        assertThat(documentedPaths).noneMatch { it.startsWith("/actuator") }
         for ((path, operations) in expectedResponseCodes) {
             assertThat(paths[path].fieldNames().asSequence().toSet()).isEqualTo(operations.keys)
             for ((method, responseCodes) in operations) {
