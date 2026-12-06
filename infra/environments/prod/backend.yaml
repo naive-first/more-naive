@@ -9,6 +9,8 @@ resources:
   limits:
     cpu: '1'
     memory: 768Mi
+redis:
+  clusterNodes: redis.more-naive-prod.svc.cluster.local:6379
 routing:
   enabled: true
   host: more-naive-vm.tail373827.ts.net

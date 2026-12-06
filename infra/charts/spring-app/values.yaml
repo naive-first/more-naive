@@ -9,6 +9,9 @@ platform:
     url: DB_URL
     username: DB_USERNAME
     password: DB_PASSWORD
+    redisPassword: REDIS_PASSWORD
+redis:
+  clusterNodes: ""
 resources:
   requests:
     cpu: 100m
