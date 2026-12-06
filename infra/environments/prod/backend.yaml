@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: ghcr.io/naive-first/more-naive-backend
-  digest: sha256:f9bb4d41a56b4bab67d49bccd097b45ca5cb22702f7480503e668b72319b779e
+  digest: sha256:c92a2585005f5a169d02eedb21bb79bfe7b22ae069b2dc0afc56a0f0f01e5ca1
 resources:
   requests:
     cpu: 100m
