@@ -1,10 +1,10 @@
 # Backend
 
-JDK 21·Gradle 8.14.3·Kotlin 2.2.21·Spring Boot 3.5.16으로 실행하는 최소 backend입니다. PostgreSQL 17.12에 연결하며 test 행의 생성·목록·상세 조회·수정·삭제 API를 제공합니다. [Spring Boot 지원 도구](https://docs.spring.io/spring-boot/3.5/system-requirements.html)와 [Kotlin Gradle 호환 범위](https://kotlinlang.org/docs/gradle-configure-project.html)를 기준으로 고정했습니다.
+JDK 21·Gradle 8.14.3·Kotlin 2.2.21·Spring Boot 3.5.16으로 실행하는 최소 backend입니다. PostgreSQL 17.12와 Redis 8.12 Cluster에 연결하며 test 행의 생성·목록·상세 조회·수정·삭제 API를 제공합니다. [Spring Boot 지원 도구](https://docs.spring.io/spring-boot/3.5/system-requirements.html)와 [Kotlin Gradle 호환 범위](https://kotlinlang.org/docs/gradle-configure-project.html)를 기준으로 고정했습니다.
 
 ## 앱 실행과 이미지
 
-저장소 루트에서 루트 `env.example`을 참고해 실제 `env.dev`를 준비하고 권한을 600으로 제한합니다. 필요한 키는 `DB_DATABASE`·`DB_USERNAME`·`DB_PASSWORD`·`DB_PORT`·`DB_URL`입니다. URL은 Compose의 호스트 포트와 일치하는 `jdbc:postgresql://127.0.0.1:포트/DB이름`입니다. 포트는 8080이며 종료 신호를 받으면 최대 20초 동안 진행 중인 요청을 마무리합니다.
+저장소 루트에서 루트 `env.example`을 참고해 실제 `env.dev`를 준비하고 권한을 600으로 제한합니다. 필요한 키는 `DB_DATABASE`·`DB_USERNAME`·`DB_PASSWORD`·`DB_PORT`·`DB_URL`·`REDIS_PASSWORD`·`REDIS_CLUSTER_NODES`입니다. URL은 Compose의 호스트 포트와 일치하는 `jdbc:postgresql://127.0.0.1:포트/DB이름`이고, Redis 시드 주소는 `127.0.0.1:6379`입니다. 포트는 8080이며 종료 신호를 받으면 최대 20초 동안 진행 중인 요청을 마무리합니다.
 
 ```sh
 MORE_NAIVE_ENV=dev direnv exec config/env docker compose --env-file /dev/null -f backend/compose.yaml up -d --wait
@@ -18,19 +18,27 @@ curl --fail http://localhost:8080/actuator/health/readiness
 
 ```sh
 docker build -t more-naive-backend:local backend
-MORE_NAIVE_ENV=dev direnv exec config/env docker run --rm --network host --name more-naive-backend-local -e DB_URL -e DB_USERNAME -e DB_PASSWORD more-naive-backend:local
+MORE_NAIVE_ENV=dev direnv exec config/env docker run --rm --network host --name more-naive-backend-local -e DB_URL -e DB_USERNAME -e DB_PASSWORD -e REDIS_CLUSTER_NODES -e REDIS_PASSWORD more-naive-backend:local
 docker stop --time 25 more-naive-backend-local
 ```
 
 이미지는 고정 digest의 Temurin JRE 21 위에 같은 `app.jar`만 복사하고 UID/GID 10001로 실행합니다. 위 `--network host` 예시는 Linux 로컬 Docker용이며 loopback DB에 접속합니다. 다른 OS/배포에서는 컨테이너에서 도달하는 DB URL을 명시합니다. build context allowlist는 JAR만 허용하므로 루트 `env.dev`·state·kubeconfig·소스가 이미지에 들어가지 않습니다. `Unable to access jarfile`이면 먼저 `bootJar`를 실행합니다. 포트 충돌이면 기존 서비스를 정지시키지 말고 실행 포트를 바꿉니다. 컨테이너 재생성은 앱 프로세스만 교체합니다.
 
-local 실행은 #41의 `MORE_NAIVE_ENV=dev direnv exec config/env backend/gradlew -p backend bootRun`도 사용할 수 있습니다. Spring이 루트 `env.dev`를 자동으로 읽는다고 가정하지 않으며, CI는 격리된 PostgreSQL의 `DB_URL`·`DB_USERNAME`·`DB_PASSWORD`를 직접 주입하고 `backend/gradlew -p backend test bootJar`를 실행합니다. prod는 Secret/ConfigMap에서 같은 세 키를 주입하며 누락 시 local 값으로 대체하지 않습니다. dev 클러스터 배포는 만들지 않습니다.
+local 실행은 #41의 `MORE_NAIVE_ENV=dev direnv exec config/env backend/gradlew -p backend bootRun`도 사용할 수 있습니다. Spring이 루트 `env.dev`를 자동으로 읽는다고 가정하지 않으며, CI는 격리된 PostgreSQL의 `DB_URL`·`DB_USERNAME`·`DB_PASSWORD`와 Compose로 띄운 Redis의 `REDIS_CLUSTER_NODES`·`REDIS_PASSWORD`를 직접 주입하고 `backend/gradlew -p backend test bootJar`를 실행합니다. prod는 DB 세 키와 `REDIS_PASSWORD`를 Secret/ConfigMap에서, `REDIS_CLUSTER_NODES`를 Helm values에서 주입하며 누락 시 local 값으로 대체하지 않습니다. dev 클러스터 배포는 만들지 않습니다.
 
 ## PostgreSQL와 migration
 
 앱 시작 시 Boot 3.5.16 BOM이 고정한 Flyway가 `db/migration/V1__create_test.sql`을 적용하고 Hibernate는 `ddl-auto=validate`로 확인만 합니다. [단일 migration 도구 사용 지침](https://docs.spring.io/spring-boot/3.5/how-to/data-initialization.html#howto.data-initialization.migration-tool)을 따르며 자동 schema update와 시작 시 초기 데이터 삽입은 하지 않습니다. `test.id`는 자동 생성 bigint, `test.value`는 NOT NULL text입니다. migration 재실행은 이력을 읽어 적용 완료한 V1을 반복하지 않습니다.
 
 잘못된 인증·schema 불일치·migration 실패는 시작 실패로 확인합니다. 원인을 고친 뒤 다시 실행하며 적용한 SQL 파일을 수정하거나 `clean`으로 지우지 않습니다. 로컬 중지는 `MORE_NAIVE_ENV=dev direnv exec config/env docker compose --env-file /dev/null -f backend/compose.yaml down`이며 named volume 데이터는 남습니다. `down -v`는 로컬 DB 전체를 삭제하므로 일반 정리 명령으로 사용하지 않습니다. 테스트는 격리된 DB에서 트랜잭션 rollback 또는 직접 만든 행만 정리합니다. 백업·복원은 이번 범위에 추가하지 않습니다.
+
+## Redis Cluster
+
+`spring-boot-starter-data-redis`(Lettuce)가 `REDIS_CLUSTER_NODES`의 `host:port` 목록을 시드로 클러스터의 모든 노드를 찾고, `REDIS_PASSWORD`로 인증합니다. prod 시드는 Redis ClusterIP Service `redis.more-naive-prod.svc.cluster.local:6379` 하나입니다. master failover 뒤 바뀐 slot 배치를 따라가도록 adaptive 토폴로지 갱신과 30초 주기 갱신을 켭니다. 명령 응답과 연결 대기는 2초에서 끊어, Redis가 멈춰도 요청 스레드를 오래 붙잡지 않습니다.
+
+Redis는 readiness에 포함하지 않습니다. 키를 `allkeys-lru`로 지우는 캐시 용도라 Redis 장애로 backend 전체를 트래픽에서 빼지 않습니다. 상태는 `/actuator/health` 전체 상태에만 반영됩니다.
+
+local Compose의 `redis`는 cluster 모드 1노드이며, 첫 healthcheck가 16384개 slot을 모두 할당한 뒤 `cluster_state:ok`가 되어야 healthy가 됩니다. 앱이 호스트에서 접속하므로 slot 주소를 `127.0.0.1:6379`로 알립니다. 데이터는 저장하지 않습니다. 이 구성으로는 다른 노드로의 MOVED 리다이렉트와 failover를 확인할 수 없으며, prod 6노드에서 확인합니다.
 
 ## Wrapper 확인
 
