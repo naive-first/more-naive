@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: ghcr.io/naive-first/more-naive-backend
-  digest: sha256:1244b64922665517a9c2e2b6d138173d363bceb27691ca6a261ccada6ede9a44
+  digest: sha256:c92a2585005f5a169d02eedb21bb79bfe7b22ae069b2dc0afc56a0f0f01e5ca1
 resources:
   requests:
     cpu: 100m
@@ -9,6 +9,8 @@ resources:
   limits:
     cpu: '1'
     memory: 768Mi
+redis:
+  clusterNodes: redis.more-naive-prod.svc.cluster.local:6379
 routing:
   enabled: true
   host: more-naive-vm.tail373827.ts.net

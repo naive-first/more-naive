@@ -15,14 +15,25 @@ services:
       interval: 5s
       timeout: 3s
       retries: 12
+  # prod와 같은 cluster 모드 Redis를 1노드로 띄운다. 앱이 호스트에서 접속하므로 slot 주소를 127.0.0.1로 알린다.
+  # 클러스터 버스(16379)는 호스트에 공개하지 않으므로 Redis 8.12가 요구하는 버스 보호 해제를 명시한다.
   redis:
-    image: redis:7-alpine
+    image: redis:8.12.0-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD required}
+    command:
+      - sh
+      - -c
+      - |
+        printf 'cluster-enabled yes\ncluster-bus-port-protected-mode no\ncluster-announce-ip 127.0.0.1\nappendonly no\nsave ""\nrequirepass "%s"\n' "$$REDIS_PASSWORD" > /tmp/redis.conf
+        exec redis-server /tmp/redis.conf
     ports:
-      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+      - "127.0.0.1:6379:6379"
+    # 빈 노드에는 slot이 없어 클러스터가 fail이므로, 첫 healthcheck가 16384개 slot을 모두 이 노드에 할당한다.
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
+      test: ["CMD-SHELL", "export REDISCLI_AUTH=\"$$REDIS_PASSWORD\"; redis-cli cluster info | grep -q cluster_state:ok || redis-cli cluster addslotsrange 0 16383 >/dev/null; redis-cli cluster info | grep -q cluster_state:ok"]
+      interval: 2s
       timeout: 3s
-      retries: 12
+      retries: 15
 volumes:
   local-postgres:

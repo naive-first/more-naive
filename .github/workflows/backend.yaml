@@ -31,6 +31,11 @@ jobs:
       DB_URL: jdbc:postgresql://127.0.0.1:5432/more_naive_ci
       DB_USERNAME: ci
       DB_PASSWORD: ci-only-not-production
+      # compose 파일 전체 보간에 필요한 값이며 위 postgres 서비스와 같다.
+      DB_DATABASE: more_naive_ci
+      DB_PORT: '5432'
+      REDIS_CLUSTER_NODES: 127.0.0.1:6379
+      REDIS_PASSWORD: ci-only-not-production
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -49,6 +54,8 @@ jobs:
           done
       - name: Promotion script syntax
         run: bash -n .github/scripts/promote-image.sh
+      - name: Single-node Redis Cluster
+        run: docker compose --env-file /dev/null -f backend/compose.yaml up -d --wait redis
       - name: PostgreSQL tests and executable JAR
         run: backend/gradlew -p backend test bootJar --no-daemon --max-workers=2
       - name: Build image without publishing

@@ -42,6 +42,13 @@ spec:
                 secretKeyRef:
                   name: {{ required "platform.secretName is required" .Values.platform.secretName | quote }}
                   key: {{ required "platform.keys.password is required" .Values.platform.keys.password | quote }}
+            - name: REDIS_CLUSTER_NODES
+              value: {{ required "redis.clusterNodes is required" .Values.redis.clusterNodes | quote }}
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.platform.secretName | quote }}
+                  key: {{ required "platform.keys.redisPassword is required" .Values.platform.keys.redisPassword | quote }}
           startupProbe:
             httpGet:
               path: /actuator/health/readiness

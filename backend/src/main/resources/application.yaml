@@ -18,9 +18,17 @@ spring:
     clean-disabled: true
   data:
     redis:
-      host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD}
       timeout: 2s
+      connect-timeout: 2s
+      cluster:
+        nodes: ${REDIS_CLUSTER_NODES}
+      lettuce:
+        cluster:
+          # master failover 뒤 바뀐 slot 배치를 따라가도록 MOVED·재연결 신호와 주기적 조회로 토폴로지를 갱신한다.
+          refresh:
+            adaptive: true
+            period: 30s
 feature-flag:
   default-flag-key: demo-v2-rollout
   cache:
