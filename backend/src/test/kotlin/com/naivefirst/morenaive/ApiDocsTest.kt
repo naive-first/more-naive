@@ -21,8 +21,8 @@ class ApiDocsTest @Autowired constructor(
     private val mapper: ObjectMapper,
 ) {
     @Test
-    @DisplayName("API 명세는 test·피처 플래그 API만 담고 test API는 설명과 발생 가능한 응답 코드를 정확히 명시한다")
-    fun `API 명세는 test·피처 플래그 API만 담고 test API는 설명과 발생 가능한 응답 코드를 정확히 명시한다`() {
+    @DisplayName("API 명세는 test·피처 플래그·데모 API만 담고 test API는 설명과 발생 가능한 응답 코드를 정확히 명시한다")
+    fun `API 명세는 test·피처 플래그·데모 API만 담고 test API는 설명과 발생 가능한 응답 코드를 정확히 명시한다`() {
         // Given: test API가 실제로 반환하는 상태 코드와 나머지 API의 메서드·태그
         val testApiResponseCodes = mapOf(
             "/api/tests" to mapOf("post" to setOf("201", "400"), "get" to setOf("200")),
@@ -35,6 +35,7 @@ class ApiDocsTest @Autowired constructor(
         val summaryOnlyOperations = mapOf(
             "/api/feature-flags" to (setOf("get") to "피처 플래그"),
             "/api/feature-flags/{flagKey}" to (setOf("get", "put", "delete") to "피처 플래그"),
+            "/api/demo" to (setOf("get") to "데모"),
         )
         // When
         val paths = fetchApiDocs()["paths"]
