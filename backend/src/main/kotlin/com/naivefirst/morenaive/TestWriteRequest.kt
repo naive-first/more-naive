@@ -2,6 +2,7 @@ package com.naivefirst.morenaive
 
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.NullNode
+import com.naivefirst.morenaive.common.BadRequestException
 import io.swagger.v3.oas.annotations.media.Schema
 
 @Schema(description = "테스트 행 생성·수정 요청")
@@ -22,4 +23,4 @@ data class TestWriteRequest(
     }
 }
 
-class InvalidTestRequestException : RuntimeException()
+class InvalidTestRequestException : BadRequestException("Invalid request")

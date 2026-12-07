@@ -48,7 +48,7 @@ class ApiDocsTest @Autowired constructor(
                 for (errorCode in responseCodes.intersect(setOf("400", "404"))) {
                     assertThat(responses[errorCode]["description"].asText()).isNotBlank()
                     val errorSchemaRef = responses[errorCode]["content"].first()["schema"]["\$ref"].asText()
-                    assertThat(errorSchemaRef).isEqualTo("#/components/schemas/TestApiErrorResponse")
+                    assertThat(errorSchemaRef).isEqualTo("#/components/schemas/ErrorResponse")
                 }
             }
         }
@@ -68,7 +68,7 @@ class ApiDocsTest @Autowired constructor(
         assertThat(response["required"].map { it.asText() }).containsExactlyInAnyOrder("id", "value")
         assertThat(response["properties"]["id"]["format"].asText()).isEqualTo("int64")
         assertThat(response["properties"]["value"]["type"].asText()).isEqualTo("string")
-        assertThat(schemas["TestApiErrorResponse"]["required"].map { it.asText() }).containsExactly("message")
+        assertThat(schemas["ErrorResponse"]["required"].map { it.asText() }).containsExactly("message")
         for (method in listOf("get", "put", "delete")) {
             val idParameter = apiDocs["paths"]["/api/tests/{id}"][method]["parameters"].single { it["name"].asText() == "id" }
             assertThat(idParameter["required"].asBoolean()).isTrue()

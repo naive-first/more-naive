@@ -1,5 +1,6 @@
 package com.naivefirst.morenaive
 
+import com.naivefirst.morenaive.common.ErrorResponse
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.media.ArraySchema
@@ -28,7 +29,7 @@ interface TestControllerDocs {
             ApiResponse(
                 responseCode = "400",
                 description = "value가 없거나 null·빈 문자열·공백만 있는 문자열·문자열이 아닌 값이거나, 요청 body가 잘못된 JSON",
-                content = [Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = Schema(implementation = TestApiErrorResponse::class))],
+                content = [Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = Schema(implementation = ErrorResponse::class))],
             ),
         ],
     )
@@ -68,12 +69,12 @@ interface TestControllerDocs {
             ApiResponse(
                 responseCode = "400",
                 description = "ID가 양의 정수가 아님",
-                content = [Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = Schema(implementation = TestApiErrorResponse::class))],
+                content = [Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = Schema(implementation = ErrorResponse::class))],
             ),
             ApiResponse(
                 responseCode = "404",
                 description = "해당 ID의 행이 없음",
-                content = [Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = Schema(implementation = TestApiErrorResponse::class))],
+                content = [Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = Schema(implementation = ErrorResponse::class))],
             ),
         ],
     )
@@ -93,12 +94,12 @@ interface TestControllerDocs {
             ApiResponse(
                 responseCode = "400",
                 description = "ID가 양의 정수가 아니거나, value 또는 요청 JSON이 잘못됨",
-                content = [Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = Schema(implementation = TestApiErrorResponse::class))],
+                content = [Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = Schema(implementation = ErrorResponse::class))],
             ),
             ApiResponse(
                 responseCode = "404",
                 description = "해당 ID의 행이 없음",
-                content = [Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = Schema(implementation = TestApiErrorResponse::class))],
+                content = [Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = Schema(implementation = ErrorResponse::class))],
             ),
         ],
     )
@@ -116,12 +117,12 @@ interface TestControllerDocs {
             ApiResponse(
                 responseCode = "400",
                 description = "ID가 양의 정수가 아님",
-                content = [Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = Schema(implementation = TestApiErrorResponse::class))],
+                content = [Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = Schema(implementation = ErrorResponse::class))],
             ),
             ApiResponse(
                 responseCode = "404",
                 description = "해당 ID의 행이 없음",
-                content = [Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = Schema(implementation = TestApiErrorResponse::class))],
+                content = [Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = Schema(implementation = ErrorResponse::class))],
             ),
         ],
     )
