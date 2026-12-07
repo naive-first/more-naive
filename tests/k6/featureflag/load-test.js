@@ -6,8 +6,8 @@ import { Trend, Counter } from 'k6/metrics';
  * Feature Flag Read/Write SLO 부하 테스트.
  *
  * 목표 SLO (docs/feature-flag/design.md):
- *   - Read(GET /api/demo) API p95 < 50ms
- *   - Write(PUT /api/feature-flags/{flagKey}) API p95 < 200ms
+ *   - Read(GET /api/feature-flag/demo) API p95 < 50ms
+ *   - Write(PUT /api/feature-flag/flags/{flagKey}) API p95 < 200ms
  *   - 기준 목표 처리량: 2,500 RPS (로컬 스모크 기본값은 200 RPS)
  *
  * 실행 예시:
@@ -65,20 +65,20 @@ export function setup() {
     windowSeconds: 10,
   });
 
-  const existing = http.get(`${BASE_URL}/api/feature-flags/${FLAG_KEY}`);
+  const existing = http.get(`${BASE_URL}/api/feature-flag/flags/${FLAG_KEY}`);
   const res =
     existing.status === 200
-      ? http.put(`${BASE_URL}/api/feature-flags/${FLAG_KEY}`, payload, {
+      ? http.put(`${BASE_URL}/api/feature-flag/flags/${FLAG_KEY}`, payload, {
           headers: { 'Content-Type': 'application/json' },
         })
-      : http.post(`${BASE_URL}/api/feature-flags`, payload, {
+      : http.post(`${BASE_URL}/api/feature-flag/flags`, payload, {
           headers: { 'Content-Type': 'application/json' },
         });
   if (res.status !== 201 && res.status !== 200) {
     fail(`setup failed: ensure flag returned ${res.status} (${res.body})`);
   }
   http.put(
-    `${BASE_URL}/api/demo/fault`,
+    `${BASE_URL}/api/feature-flag/demo/fault`,
     JSON.stringify({ failureRate: 0.0, latencyMs: 0 }),
     { headers: { 'Content-Type': 'application/json' } },
   );
@@ -86,7 +86,7 @@ export function setup() {
 }
 
 export function readDemo() {
-  const res = http.get(`${BASE_URL}/api/demo`, {
+  const res = http.get(`${BASE_URL}/api/feature-flag/demo`, {
     tags: { endpoint: 'demo_read' },
   });
   readLatency.add(res.timings.duration);
@@ -107,7 +107,7 @@ export function writeFlag(data) {
   const percentages = [25, 50, 75];
   const next = percentages[Math.floor(Math.random() * percentages.length)];
   const res = http.put(
-    `${BASE_URL}/api/feature-flags/${data.flagKey}`,
+    `${BASE_URL}/api/feature-flag/flags/${data.flagKey}`,
     JSON.stringify({ rolloutPercentage: next }),
     {
       headers: { 'Content-Type': 'application/json' },
@@ -123,7 +123,7 @@ export function writeFlag(data) {
 
 export function teardown(data) {
   http.put(
-    `${BASE_URL}/api/feature-flags/${data.flagKey}`,
+    `${BASE_URL}/api/feature-flag/flags/${data.flagKey}`,
     JSON.stringify({ rolloutPercentage: 0 }),
     { headers: { 'Content-Type': 'application/json' } },
   );

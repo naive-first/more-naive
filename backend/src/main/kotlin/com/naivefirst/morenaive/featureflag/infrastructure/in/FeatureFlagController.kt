@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-@RequestMapping("/api/feature-flags")
+@RequestMapping("/api/feature-flag/flags")
 class FeatureFlagController(
     private val adminService: FeatureFlagAdminService,
     private val metricsReader: RedisWindowMetricsReader,

@@ -11,7 +11,7 @@ brew install k6
 
 ## 1. 기능 E2E 검증 (`e2e-functional-test.js`)
 
-고정 엔드포인트(`GET /api/demo`) 기준으로 플래그 목록/상세/비율 변경, `0%(v1)`·`100%(v2)`·`50%` 비율 분배를 검증합니다. (Sticky 모드 검증이 필요할 때는 `-e VERIFY_STICKY=true` 옵션을 추가합니다.)
+고정 엔드포인트(`GET /api/feature-flag/demo`) 기준으로 플래그 목록/상세/비율 변경, `0%(v1)`·`100%(v2)`·`50%` 비율 분배를 검증합니다. (Sticky 모드 검증이 필요할 때는 `-e VERIFY_STICKY=true` 옵션을 추가합니다.)
 
 ```bash
 # 단일 인스턴스
@@ -23,7 +23,7 @@ k6 run -e BASE_URL=http://localhost:8080 -e SECONDARY_BASE_URL=http://localhost:
 
 ## 2. 자동 롤백 시나리오 검증 (`auto-rollback-test.js`)
 
-`PUT /api/demo/fault`로 `v2` 100% 장애 주입 → 요청 단위 폴백 없이 `503` 응답 확인 → 중앙 집계 임계치 초과 후 `0% (AUTO_ROLLBACK)` 자동 전환 → `v1 (200 OK)` 복귀 → 장애 해제 후 수동 재활성화 안정성까지 순서대로 검증합니다.
+`PUT /api/feature-flag/demo/fault`로 `v2` 100% 장애 주입 → 요청 단위 폴백 없이 `503` 응답 확인 → 중앙 집계 임계치 초과 후 `0% (AUTO_ROLLBACK)` 자동 전환 → `v1 (200 OK)` 복귀 → 장애 해제 후 수동 재활성화 안정성까지 순서대로 검증합니다.
 
 ```bash
 k6 run -e BASE_URL=http://localhost:8080 tests/k6/featureflag/auto-rollback-test.js
@@ -31,8 +31,8 @@ k6 run -e BASE_URL=http://localhost:8080 tests/k6/featureflag/auto-rollback-test
 
 ## 3. Read/Write SLO 및 TPS 부하 테스트 (`load-test.js`)
 
-- `read_latency` (`GET /api/demo`): **p95 < 50ms**
-- `write_latency` (`PUT /api/feature-flags/{flagKey}`): **p95 < 200ms**
+- `read_latency` (`GET /api/feature-flag/demo`): **p95 < 50ms**
+- `write_latency` (`PUT /api/feature-flag/flags/{flagKey}`): **p95 < 200ms**
 - `http_req_failed`: **< 1%**
 
 ```bash

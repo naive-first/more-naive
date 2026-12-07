@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController
 import java.time.Clock
 
 @RestController
-@RequestMapping("/api/demo")
+@RequestMapping("/api/feature-flag/demo")
 class DemoController(
     private val evaluationService: FeatureFlagEvaluationService,
     private val faultInjectionService: FaultInjectionService,

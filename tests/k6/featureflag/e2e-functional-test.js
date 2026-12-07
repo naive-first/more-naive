@@ -4,7 +4,7 @@ import { check, fail, sleep } from 'k6';
 /**
  * Feature Flag 블랙박스 기능 E2E 검증 스크립트 (k6 일원화).
  *
- * 클라이언트는 플래그 키를 모르고 고정 엔드포인트(GET /api/demo)만 호출하며,
+ * 클라이언트는 플래그 키를 모르고 고정 엔드포인트(GET /api/feature-flag/demo)만 호출하며,
  * 서버 내부에서 지정된 플래그 키(기본값: demo-v2-rollout)를 조회해 v1/v2로 라우팅합니다.
  *
  * 검증 항목:
@@ -33,12 +33,12 @@ export const options = {
 };
 
 function ensureFlag(flagKey, rolloutPercentage) {
-  const existing = http.get(`${BASE_URL}/api/feature-flags/${flagKey}`);
+  const existing = http.get(`${BASE_URL}/api/feature-flag/flags/${flagKey}`);
   if (existing.status === 200) {
     return updateRollout(flagKey, rolloutPercentage);
   }
   return http.post(
-    `${BASE_URL}/api/feature-flags`,
+    `${BASE_URL}/api/feature-flag/flags`,
     JSON.stringify({
       flagKey,
       description: 'demo v1/v2 routing flag',
@@ -54,7 +54,7 @@ function ensureFlag(flagKey, rolloutPercentage) {
 
 function updateRollout(flagKey, rolloutPercentage) {
   return http.put(
-    `${BASE_URL}/api/feature-flags/${flagKey}`,
+    `${BASE_URL}/api/feature-flag/flags/${flagKey}`,
     JSON.stringify({ rolloutPercentage }),
     { headers: { 'Content-Type': 'application/json' } },
   );
@@ -62,7 +62,7 @@ function updateRollout(flagKey, rolloutPercentage) {
 
 function callDemo(baseUrl, userId) {
   const headers = userId ? { 'X-User-Id': userId } : {};
-  return http.get(`${baseUrl}/api/demo`, { headers });
+  return http.get(`${baseUrl}/api/feature-flag/demo`, { headers });
 }
 
 export function setup() {
@@ -71,7 +71,7 @@ export function setup() {
     fail(`setup failed: ensure flag returned ${res.status} (${res.body})`);
   }
   http.put(
-    `${BASE_URL}/api/demo/fault`,
+    `${BASE_URL}/api/feature-flag/demo/fault`,
     JSON.stringify({ failureRate: 0.0, latencyMs: 0 }),
     { headers: { 'Content-Type': 'application/json' } },
   );
@@ -82,13 +82,13 @@ export default function (data) {
   const flagKey = data.flagKey;
 
   // 1) 목록 & 상세 조회
-  const listRes = http.get(`${BASE_URL}/api/feature-flags`);
+  const listRes = http.get(`${BASE_URL}/api/feature-flag/flags`);
   check(listRes, {
     '1) list returns 200 and includes flag': (r) =>
       r.status === 200 && Array.isArray(r.json()) && r.json().some((f) => f.flagKey === flagKey),
   });
 
-  const detailRes = http.get(`${BASE_URL}/api/feature-flags/${flagKey}`);
+  const detailRes = http.get(`${BASE_URL}/api/feature-flag/flags/${flagKey}`);
   check(detailRes, {
     '1) detail returns 200 with rolloutPercentage=0': (r) =>
       r.status === 200 && r.json('rolloutPercentage') === 0 && r.json('status') === 'ACTIVE',
