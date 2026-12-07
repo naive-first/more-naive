@@ -15,8 +15,8 @@ import { check, fail, sleep } from 'k6';
  *   5) (선택) SECONDARY_BASE_URL 지정 시 다중 인스턴스 Redis Pub/Sub 2초 이내 즉시 전파
  *
  * 실행 예시:
- *   k6 run -e BASE_URL=http://localhost:8080 tests/k6/e2e-functional-test.js
- *   k6 run -e BASE_URL=http://localhost:8080 -e SECONDARY_BASE_URL=http://localhost:8081 tests/k6/e2e-functional-test.js
+ *   k6 run -e BASE_URL=http://localhost:8080 tests/k6/featureflag/e2e-functional-test.js
+ *   k6 run -e BASE_URL=http://localhost:8080 -e SECONDARY_BASE_URL=http://localhost:8081 tests/k6/featureflag/e2e-functional-test.js
  */
 
 const BASE_URL = (__ENV.BASE_URL || 'http://localhost:8080').replace(/\/$/, '');

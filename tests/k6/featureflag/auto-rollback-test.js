@@ -9,7 +9,7 @@ import { Counter } from 'k6/metrics';
  * 서버 내부에서 지정된 플래그 키(기본값: demo-v2-rollout)를 조회해 라우팅합니다.
  *
  * 실행 예시:
- *   k6 run -e BASE_URL=http://localhost:8080 tests/k6/auto-rollback-test.js
+ *   k6 run -e BASE_URL=http://localhost:8080 tests/k6/featureflag/auto-rollback-test.js
  */
 
 const BASE_URL = (__ENV.BASE_URL || 'http://localhost:8080').replace(/\/$/, '');

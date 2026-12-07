@@ -11,8 +11,8 @@ import { Trend, Counter } from 'k6/metrics';
  *   - 기준 목표 처리량: 2,500 RPS (로컬 스모크 기본값은 200 RPS)
  *
  * 실행 예시:
- *   k6 run -e BASE_URL=http://localhost:8080 tests/k6/load-test.js
- *   k6 run -e BASE_URL=http://localhost:8080 -e TARGET_RPS=2500 -e DURATION=60s tests/k6/load-test.js
+ *   k6 run -e BASE_URL=http://localhost:8080 tests/k6/featureflag/load-test.js
+ *   k6 run -e BASE_URL=http://localhost:8080 -e TARGET_RPS=2500 -e DURATION=60s tests/k6/featureflag/load-test.js
  */
 
 const BASE_URL = (__ENV.BASE_URL || 'http://localhost:8080').replace(/\/$/, '');
