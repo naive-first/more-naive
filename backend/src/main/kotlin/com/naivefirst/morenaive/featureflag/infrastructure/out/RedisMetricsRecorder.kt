@@ -22,6 +22,18 @@ class RedisMetricsRecorder(
         increment(flagKey, FIELD_FAILURE)
     }
 
+    override fun clearRecentBuckets(flagKey: String, windowSeconds: Int) {
+        try {
+            val nowSec = clock.instant().epochSecond
+            val startSec = nowSec - windowSeconds
+            for (sec in startSec..nowSec) {
+                redisTemplate.delete(bucketKey(flagKey, sec))
+            }
+        } catch (ex: Exception) {
+            log.warn("Failed to clear recent metric buckets for flag={}: {}", flagKey, ex.message)
+        }
+    }
+
     private fun increment(flagKey: String, field: String) {
         try {
             val epochSec = clock.instant().epochSecond

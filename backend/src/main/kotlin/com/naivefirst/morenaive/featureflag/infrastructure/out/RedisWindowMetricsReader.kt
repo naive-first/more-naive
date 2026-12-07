@@ -40,11 +40,6 @@ class RedisWindowMetricsReader(
 
     internal fun computeStartEpochSecond(nowEpochSec: Long, windowSeconds: Int, metricsResetAt: Instant): Long {
         val windowStart = nowEpochSec - windowSeconds + 1
-        val resetStart = if (metricsResetAt.nano > 0) {
-            metricsResetAt.epochSecond + 1
-        } else {
-            metricsResetAt.epochSecond
-        }
-        return maxOf(windowStart, resetStart)
+        return maxOf(windowStart, metricsResetAt.epochSecond)
     }
 }

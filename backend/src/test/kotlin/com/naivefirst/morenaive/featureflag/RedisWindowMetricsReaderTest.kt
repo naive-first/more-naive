@@ -27,20 +27,13 @@ class RedisWindowMetricsReaderTest {
     }
 
     @Test
-    @DisplayName("metricsResetAt이 최근이면 직전 장애 버킷을 제외해 재활성화 직후 재롤백 루프를 막는다")
-    fun `excludes buckets before metricsResetAt including same second with sub-second nanos`() {
-        val exactSecondReset = reader.computeStartEpochSecond(
-            nowEpochSec = 1000L,
-            windowSeconds = 10,
-            metricsResetAt = Instant.ofEpochSecond(996L, 0),
-        )
-        assertThat(exactSecondReset).isEqualTo(996L)
-
-        val midSecondReset = reader.computeStartEpochSecond(
+    @DisplayName("metricsResetAt이 최근이면 그 이전 버킷을 제외해 재활성화 직후 재롤백 루프를 막는다")
+    fun `excludes buckets before metricsResetAt`() {
+        val resetStart = reader.computeStartEpochSecond(
             nowEpochSec = 1000L,
             windowSeconds = 10,
             metricsResetAt = Instant.ofEpochSecond(996L, 250_000_000),
         )
-        assertThat(midSecondReset).isEqualTo(997L)
+        assertThat(resetStart).isEqualTo(996L)
     }
 }

@@ -1,6 +1,7 @@
 package com.naivefirst.morenaive.featureflag.application
 
 import com.naivefirst.morenaive.featureflag.application.port.FaultInjectionService
+import com.naivefirst.morenaive.featureflag.application.port.FeatureFlagMetricsRecorder
 import com.naivefirst.morenaive.featureflag.application.port.FeatureFlagRollbackExecutor
 import com.naivefirst.morenaive.featureflag.domain.FeatureFlagAlreadyExistsException
 import com.naivefirst.morenaive.featureflag.domain.FeatureFlagEntity
@@ -38,6 +39,7 @@ class FeatureFlagAdminService(
     private val repository: FeatureFlagRepository,
     private val cacheService: FeatureFlagCacheService,
     private val faultInjectionService: FaultInjectionService,
+    private val metricsRecorder: FeatureFlagMetricsRecorder,
     private val clock: Clock,
 ) : FeatureFlagRollbackExecutor {
     private val log = LoggerFactory.getLogger(javaClass)
@@ -93,7 +95,7 @@ class FeatureFlagAdminService(
         validatePolicy(newThreshold, newMinSample, newWindowSeconds)
 
         val now = clock.instant()
-        val wasAutoRolledBack = entity.status == FlagStatus.AUTO_ROLLBACK
+        val shouldResetMetrics = (entity.status == FlagStatus.AUTO_ROLLBACK || entity.rolloutPercentage == 0) && newRollout > 0
 
         command.description?.let { entity.description = it }
         entity.rolloutPercentage = newRollout
@@ -102,9 +104,10 @@ class FeatureFlagAdminService(
         entity.minSampleSize = newMinSample
         entity.windowSeconds = newWindowSeconds
 
-        if (wasAutoRolledBack && newRollout > 0) {
+        if (shouldResetMetrics) {
             entity.status = FlagStatus.ACTIVE
             entity.metricsResetAt = now
+            metricsRecorder.clearRecentBuckets(flagKey, newWindowSeconds)
         }
 
         entity.version += 1L
