@@ -1,6 +1,6 @@
 package com.naivefirst.morenaive.featureflag
 
-import com.naivefirst.morenaive.featureflag.rollback.RedisWindowMetricsReader
+import com.naivefirst.morenaive.featureflag.infrastructure.out.RedisWindowMetricsReader
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test

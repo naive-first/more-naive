@@ -1,6 +1,6 @@
 package com.naivefirst.morenaive.featureflag.config
 
-import com.naivefirst.morenaive.featureflag.cache.FeatureFlagPubSubSubscriber
+import com.naivefirst.morenaive.featureflag.infrastructure.`in`.FeatureFlagPubSubSubscriber
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.boot.context.properties.EnableConfigurationProperties

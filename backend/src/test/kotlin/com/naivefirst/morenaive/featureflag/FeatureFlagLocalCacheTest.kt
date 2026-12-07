@@ -1,6 +1,6 @@
 package com.naivefirst.morenaive.featureflag
 
-import com.naivefirst.morenaive.featureflag.cache.FeatureFlagLocalCache
+import com.naivefirst.morenaive.featureflag.infrastructure.out.FeatureFlagLocalCache
 import com.naivefirst.morenaive.featureflag.config.FeatureFlagProperties
 import com.naivefirst.morenaive.featureflag.domain.FeatureFlagSnapshot
 import com.naivefirst.morenaive.featureflag.domain.FlagStatus

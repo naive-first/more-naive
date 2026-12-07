@@ -1,9 +1,9 @@
 package com.naivefirst.morenaive.featureflag
 
+import com.naivefirst.morenaive.featureflag.domain.AutoRollbackEvaluator
 import com.naivefirst.morenaive.featureflag.domain.FeatureFlagSnapshot
 import com.naivefirst.morenaive.featureflag.domain.FlagStatus
-import com.naivefirst.morenaive.featureflag.rollback.AutoRollbackEvaluator
-import com.naivefirst.morenaive.featureflag.rollback.WindowMetrics
+import com.naivefirst.morenaive.featureflag.domain.WindowMetrics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test

@@ -1,9 +1,9 @@
 package com.naivefirst.morenaive.featureflag
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import com.naivefirst.morenaive.featureflag.demo.FaultConfig
-import com.naivefirst.morenaive.featureflag.demo.RedisFaultInjectionService
-import com.naivefirst.morenaive.featureflag.demo.SimulatedV2FailureException
+import com.naivefirst.morenaive.featureflag.domain.FaultConfig
+import com.naivefirst.morenaive.featureflag.domain.SimulatedV2FailureException
+import com.naivefirst.morenaive.featureflag.infrastructure.out.RedisFaultInjectionService
 import org.assertj.core.api.Assertions.assertThatCode
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.DisplayName

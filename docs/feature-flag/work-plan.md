@@ -24,12 +24,13 @@
 
 ```text
 backend/src/main/kotlin/com/naivefirst/morenaive/featureflag/
-├── api/                  # Controller, *ControllerDocs, Request/Response DTO
-├── domain/               # Entity, Repository, Enum(FlagStatus), RoutingPolicy
-├── cache/                # [Track A] L1(Caffeine) + L2(Redis) Cache-Aside, Pub/Sub Publisher & Subscriber
-├── service/              # [Track A] FeatureFlagAdminService, FeatureFlagEvaluationService
-├── demo/                 # [Track A/B] DemoController (/api/demo), FaultInjectionService
-└── rollback/             # [Track B] MetricsRecorder, WindowMetricsReader, AutoRollbackWorker, RollbackLock
+├── config/               # FeatureFlagProperties, FeatureFlagConfig
+├── domain/               # 순수 도메인 모델·정책 (Entity, Snapshot, FlagStatus, TrafficRouter, AutoRollbackEvaluator, FaultConfig, WindowMetrics, Exceptions)
+├── dto/                  # Request / Response DTO
+├── application/          # 유스케이스 및 포트 (port/*, AdminService, EvaluationService, AutoRollbackWorker)
+└── infrastructure/
+    ├── in/               # 인바운드 어댑터 (Controller + *ControllerDocs, ApiErrors, PubSubSubscriber)
+    └── out/              # 아웃바운드 어댑터 (Repository, Caffeine L1, Redis L2/PubSub, Metrics/Lock/Fault)
 ```
 
 ### 트랙 간 연동 인터페이스 (3개 계약)

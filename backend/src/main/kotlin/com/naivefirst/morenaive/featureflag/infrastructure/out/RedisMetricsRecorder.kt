@@ -1,0 +1,44 @@
+package com.naivefirst.morenaive.featureflag.infrastructure.out
+
+import com.naivefirst.morenaive.featureflag.application.port.FeatureFlagMetricsRecorder
+import org.slf4j.LoggerFactory
+import org.springframework.data.redis.core.StringRedisTemplate
+import org.springframework.stereotype.Component
+import java.time.Clock
+import java.time.Duration
+
+@Component
+class RedisMetricsRecorder(
+    private val redisTemplate: StringRedisTemplate,
+    private val clock: Clock,
+) : FeatureFlagMetricsRecorder {
+    private val log = LoggerFactory.getLogger(javaClass)
+
+    override fun recordV2Success(flagKey: String) {
+        increment(flagKey, FIELD_SUCCESS)
+    }
+
+    override fun recordV2Failure(flagKey: String) {
+        increment(flagKey, FIELD_FAILURE)
+    }
+
+    private fun increment(flagKey: String, field: String) {
+        try {
+            val epochSec = clock.instant().epochSecond
+            val key = bucketKey(flagKey, epochSec)
+            redisTemplate.opsForHash<String, String>().increment(key, field, 1L)
+            redisTemplate.expire(key, DEFAULT_BUCKET_TTL)
+        } catch (ex: Exception) {
+            // Fail-open: 메트릭 기록 실패가 비즈니스 요청을 실패시키지 않도록 방어
+            log.warn("Failed to record v2 metric ({}) for flag={}: {}", field, flagKey, ex.message)
+        }
+    }
+
+    companion object {
+        const val FIELD_SUCCESS = "success"
+        const val FIELD_FAILURE = "failure"
+        val DEFAULT_BUCKET_TTL: Duration = Duration.ofSeconds(360)
+
+        fun bucketKey(flagKey: String, epochSec: Long): String = "ff:metrics:{$flagKey}:sec:$epochSec"
+    }
+}
