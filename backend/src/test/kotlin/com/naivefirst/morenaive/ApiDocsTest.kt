@@ -37,6 +37,7 @@ class ApiDocsTest @Autowired constructor(
             "/api/feature-flags/{flagKey}" to (setOf("get", "put", "delete") to "피처 플래그"),
             "/api/feature-flags/{flagKey}/metrics" to (setOf("get") to "피처 플래그"),
             "/api/demo" to (setOf("get") to "데모"),
+            "/api/demo/fault" to (setOf("get", "put") to "데모"),
         )
         // When
         val paths = fetchApiDocs()["paths"]

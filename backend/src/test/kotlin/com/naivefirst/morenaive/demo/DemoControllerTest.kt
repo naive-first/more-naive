@@ -5,6 +5,7 @@ import com.naivefirst.morenaive.demo.web.DemoErrorResponse
 import com.naivefirst.morenaive.demo.web.DemoResponse
 import com.naivefirst.morenaive.featureflag.FeatureFlagKey
 import com.naivefirst.morenaive.featureflag.FeatureFlagService
+import com.naivefirst.morenaive.featureflag.metrics.FeatureFlagMetricsRecorder
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -18,8 +19,8 @@ import org.mockito.Mockito.verifyNoInteractions
 class DemoControllerTest {
     private val featureFlagService: FeatureFlagService = mock(FeatureFlagService::class.java)
     private val faultInjector: FaultInjector = mock(FaultInjector::class.java)
-    private val v2ResultRecorder: V2ResultRecorder = mock(V2ResultRecorder::class.java)
-    private val controller = DemoController(featureFlagService, faultInjector, v2ResultRecorder)
+    private val featureFlagMetricsRecorder: FeatureFlagMetricsRecorder = mock(FeatureFlagMetricsRecorder::class.java)
+    private val controller = DemoController(featureFlagService, faultInjector, featureFlagMetricsRecorder)
 
     @Test
     @DisplayName("플래그 판정이 false이면 200과 v1을 반환하고 v2 결과를 기록하지 않는다")
@@ -31,7 +32,7 @@ class DemoControllerTest {
         // Then
         assertThat(response.statusCode.value()).isEqualTo(200)
         assertThat(response.body).isEqualTo(DemoResponse("v1"))
-        verifyNoInteractions(v2ResultRecorder)
+        verifyNoInteractions(featureFlagMetricsRecorder)
     }
 
     @Test
@@ -45,8 +46,8 @@ class DemoControllerTest {
         assertThat(response.statusCode.value()).isEqualTo(200)
         assertThat(response.body).isEqualTo(DemoResponse("v2"))
         verify(faultInjector).apply()
-        verify(v2ResultRecorder).success(FeatureFlagKey.DEMO_V2_ROLLOUT)
-        verify(v2ResultRecorder, never()).failure(FeatureFlagKey.DEMO_V2_ROLLOUT)
+        verify(featureFlagMetricsRecorder).recordSuccess(FeatureFlagKey.DEMO_V2_ROLLOUT)
+        verify(featureFlagMetricsRecorder, never()).recordFailure(FeatureFlagKey.DEMO_V2_ROLLOUT)
     }
 
     @Test
@@ -63,7 +64,18 @@ class DemoControllerTest {
             assertThat(it.version).isEqualTo("v2")
             assertThat(it.message).isNotBlank()
         }
-        verify(v2ResultRecorder).failure(FeatureFlagKey.DEMO_V2_ROLLOUT)
-        verify(v2ResultRecorder, never()).success(FeatureFlagKey.DEMO_V2_ROLLOUT)
+        verify(featureFlagMetricsRecorder).recordFailure(FeatureFlagKey.DEMO_V2_ROLLOUT)
+        verify(featureFlagMetricsRecorder, never()).recordSuccess(FeatureFlagKey.DEMO_V2_ROLLOUT)
+    }
+
+    @Test
+    @DisplayName("플래그 판정이 false이면 v1 경로라 장애 주입을 적용하지 않는다")
+    fun `플래그 판정이 false이면 v1 경로라 장애 주입을 적용하지 않는다`() {
+        // Given
+        given(featureFlagService.isEnabled(FeatureFlagKey.DEMO_V2_ROLLOUT)).willReturn(false)
+        // When
+        controller.demo()
+        // Then
+        verifyNoInteractions(faultInjector)
     }
 }
