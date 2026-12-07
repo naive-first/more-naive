@@ -23,7 +23,9 @@ class AutoRollbackWorker(
 
     @Scheduled(fixedDelayString = "\${feature-flag.rollback.poll-interval-ms:1000}")
     fun checkAndRollback() {
-        if (!properties.rollback.workerEnabled) return
+        if (!properties.rollback.workerEnabled) {
+            return
+        }
 
         val activeFlags = try {
             repository.findByAutoRollbackEnabledTrueAndRolloutPercentageGreaterThan(0)
@@ -40,7 +42,9 @@ class AutoRollbackWorker(
                 metricsResetAt = snapshot.metricsResetAt,
             )
             val decision = evaluator.evaluate(snapshot, metrics)
-            if (!decision.shouldRollback) continue
+            if (!decision.shouldRollback) {
+                continue
+            }
 
             val lockToken = rollbackLock.tryAcquire(snapshot.flagKey) ?: continue
             try {

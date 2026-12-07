@@ -14,8 +14,12 @@ class TrafficRouter {
         rolloutPercentage: Int,
         randomIntSupplier: () -> Int = { ThreadLocalRandom.current().nextInt(100) },
     ): RouteVersion {
-        if (rolloutPercentage <= 0) return RouteVersion.V1
-        if (rolloutPercentage >= 100) return RouteVersion.V2
+        if (rolloutPercentage <= 0) {
+            return RouteVersion.V1
+        }
+        if (rolloutPercentage >= 100) {
+            return RouteVersion.V2
+        }
         val draw = randomIntSupplier()
         return if (draw < rolloutPercentage) RouteVersion.V2 else RouteVersion.V1
     }
