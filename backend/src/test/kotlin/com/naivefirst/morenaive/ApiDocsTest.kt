@@ -21,10 +21,10 @@ class ApiDocsTest @Autowired constructor(
     private val mapper: ObjectMapper,
 ) {
     @Test
-    @DisplayName("API 명세는 test API 5개만 담고 각 API의 설명과 발생 가능한 응답 코드를 정확히 명시한다")
-    fun `API 명세는 test API 5개만 담고 각 API의 설명과 발생 가능한 응답 코드를 정확히 명시한다`() {
-        // Given: 각 API가 실제로 반환하는 상태 코드
-        val expectedResponseCodes = mapOf(
+    @DisplayName("API 명세는 test·피처 플래그 API만 담고 test API는 설명과 발생 가능한 응답 코드를 정확히 명시한다")
+    fun `API 명세는 test·피처 플래그 API만 담고 test API는 설명과 발생 가능한 응답 코드를 정확히 명시한다`() {
+        // Given: test API가 실제로 반환하는 상태 코드와 나머지 API의 메서드·태그
+        val testApiResponseCodes = mapOf(
             "/api/tests" to mapOf("post" to setOf("201", "400"), "get" to setOf("200")),
             "/api/tests/{id}" to mapOf(
                 "get" to setOf("200", "400", "404"),
@@ -32,11 +32,15 @@ class ApiDocsTest @Autowired constructor(
                 "delete" to setOf("204", "400", "404"),
             ),
         )
+        val summaryOnlyOperations = mapOf(
+            "/api/feature-flags" to (setOf("get") to "피처 플래그"),
+            "/api/feature-flags/{flagKey}" to (setOf("get", "put", "delete") to "피처 플래그"),
+        )
         // When
         val paths = fetchApiDocs()["paths"]
         // Then: actuator 같은 다른 경로는 명세에 없다.
-        assertThat(paths.fieldNames().asSequence().toSet()).isEqualTo(expectedResponseCodes.keys)
-        for ((path, operations) in expectedResponseCodes) {
+        assertThat(paths.fieldNames().asSequence().toSet()).isEqualTo(testApiResponseCodes.keys + summaryOnlyOperations.keys)
+        for ((path, operations) in testApiResponseCodes) {
             assertThat(paths[path].fieldNames().asSequence().toSet()).isEqualTo(operations.keys)
             for ((method, responseCodes) in operations) {
                 val operation = paths[path][method]
@@ -45,11 +49,18 @@ class ApiDocsTest @Autowired constructor(
                 assertThat(operation["description"]?.asText()).isNotBlank()
                 val responses = operation["responses"]
                 assertThat(responses.fieldNames().asSequence().toSet()).isEqualTo(responseCodes)
-                for (errorCode in responseCodes.intersect(setOf("400", "404"))) {
+                for (errorCode in responseCodes - setOf("200", "201", "204")) {
                     assertThat(responses[errorCode]["description"].asText()).isNotBlank()
-                    val errorSchemaRef = responses[errorCode]["content"].first()["schema"]["\$ref"].asText()
-                    assertThat(errorSchemaRef).isEqualTo("#/components/schemas/ErrorResponse")
+                    assertThat(responses[errorCode]["content"].first()["schema"]["\$ref"].asText()).isEqualTo("#/components/schemas/ErrorResponse")
                 }
+            }
+        }
+        for ((path, methodsAndTag) in summaryOnlyOperations) {
+            val (methods, tag) = methodsAndTag
+            assertThat(paths[path].fieldNames().asSequence().toSet()).isEqualTo(methods)
+            for (method in methods) {
+                assertThat(paths[path][method]["tags"].map { it.asText() }).containsExactly(tag)
+                assertThat(paths[path][method]["summary"]?.asText()).isNotBlank()
             }
         }
     }
