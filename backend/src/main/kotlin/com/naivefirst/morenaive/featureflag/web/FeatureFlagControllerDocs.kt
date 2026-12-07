@@ -16,4 +16,7 @@ interface FeatureFlagControllerDocs {
 
     @Operation(summary = "피처 플래그 삭제")
     fun delete(flagKey: String)
+
+    @Operation(summary = "피처 플래그 v2 최근 윈도우 성공·실패·에러율 조회")
+    fun metrics(flagKey: String): FeatureFlagMetricsResponse
 }

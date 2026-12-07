@@ -1,0 +1,3 @@
+feature-flag:
+  scheduling:
+    enabled: false

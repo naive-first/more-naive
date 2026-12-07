@@ -35,6 +35,7 @@ class ApiDocsTest @Autowired constructor(
         val summaryOnlyOperations = mapOf(
             "/api/feature-flags" to (setOf("get") to "피처 플래그"),
             "/api/feature-flags/{flagKey}" to (setOf("get", "put", "delete") to "피처 플래그"),
+            "/api/feature-flags/{flagKey}/metrics" to (setOf("get") to "피처 플래그"),
             "/api/demo" to (setOf("get") to "데모"),
         )
         // When

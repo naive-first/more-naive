@@ -16,6 +16,10 @@ spring:
       ddl-auto: validate
   flyway:
     clean-disabled: true
+  task:
+    scheduling:
+      pool:
+        size: 3
   data:
     redis:
       password: ${REDIS_PASSWORD}
@@ -50,3 +54,8 @@ management:
           include: readinessState,db
 springdoc:
   override-with-generic-response: false
+feature-flag:
+  scheduling:
+    enabled: true
+  metrics:
+    window-seconds: 10
