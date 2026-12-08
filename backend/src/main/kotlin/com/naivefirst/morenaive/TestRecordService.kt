@@ -1,7 +1,8 @@
 package com.naivefirst.morenaive
 
-import org.springframework.stereotype.Service
+import com.naivefirst.morenaive.common.NotFoundException
 import org.springframework.data.domain.Sort
+import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 @Service
@@ -28,4 +29,4 @@ class TestRecordService(private val records: TestRecordRepository) {
     }
 }
 
-class TestRecordNotFoundException : RuntimeException()
+class TestRecordNotFoundException : NotFoundException("Test record not found")

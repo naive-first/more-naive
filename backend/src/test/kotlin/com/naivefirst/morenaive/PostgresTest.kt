@@ -34,13 +34,15 @@ class PostgresTest @Autowired constructor(
     @Test
     @DisplayName("migration을 재실행해도 동일한 schema를 재생성하지 않는다")
     fun `migration을 재실행해도 동일한 schema를 재생성하지 않는다`() {
-        // Given: 앱 시작 때 적용한 V1
+        // Given: 앱 시작 때 적용한 V1, V2
         // When
         val result = flyway.migrate()
         // Then
         assertThat(result.migrationsExecuted).isZero()
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success = true", Long::class.java)).isEqualTo(1L)
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success = true", Long::class.java)).isEqualTo(2L)
         val columns = jdbc.queryForList("SELECT column_name FROM information_schema.columns WHERE table_name = 'test' ORDER BY ordinal_position", String::class.java)
         assertThat(columns).containsExactly("id", "value")
+        val flagColumns = jdbc.queryForList("SELECT column_name FROM information_schema.columns WHERE table_name = 'feature_flags' ORDER BY ordinal_position", String::class.java)
+        assertThat(flagColumns).containsExactly("flag_key", "rollout_percentage", "version", "created_at", "updated_at")
     }
 }
