@@ -39,7 +39,7 @@ class PostgresTest @Autowired constructor(
         val result = flyway.migrate()
         // Then
         assertThat(result.migrationsExecuted).isZero()
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success = true", Long::class.java)).isEqualTo(1L)
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success = true", Long::class.java)).isEqualTo(2L)
         val columns = jdbc.queryForList("SELECT column_name FROM information_schema.columns WHERE table_name = 'test' ORDER BY ordinal_position", String::class.java)
         assertThat(columns).containsExactly("id", "value")
     }
